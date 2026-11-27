@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi planificador de contenido</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#FBF5F4;--surface:#fff;--ink:#3B2A33;--muted:#8A7580;--line:#EFDFE0;--accent:#B5536F;--on:#fff;--reel:#D9728F;--carrusel:#9B7BB8;--historia:#EE9F7E;--foto:#7FA898;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E1619;--surface:#2A2024;--ink:#F6E9EC;--muted:#B79FA8;--line:#3C2D33;--accent:#E58AA5;--on:#1E1619}}
+:root[data-theme="dark"]{--bg:#1E1619;--surface:#2A2024;--ink:#F6E9EC;--muted:#B79FA8;--line:#3C2D33;--accent:#E58AA5;--on:#1E1619}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 14px 48px}
+h1{font:400 30px/1.15 Gloock,Georgia,serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.bar h2{font:400 22px Gloock,Georgia,serif;margin:0;text-transform:capitalize}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.btn.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.del{color:var(--accent)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow span{text-align:center;color:var(--muted);font-size:12px;padding:4px 0}
+.cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:92px;padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cell.off{background:transparent;border-color:transparent;cursor:default}
+.cell.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.dn{font-size:12px;color:var(--muted);font-weight:500}
+.today .dn{color:var(--accent);font-weight:600}
+.chip{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--t);background:color-mix(in srgb,var(--t) 16%,var(--surface));color:var(--ink);border-radius:5px;padding:2px 5px;font:500 11px/1.3 Figtree,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.chip.done{opacity:.55;text-decoration:line-through}
+.more{font-size:11px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 11px;font:400 15px Figtree,sans-serif}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.idea{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.idea:last-child{border-bottom:0}
+.idea span{flex:1;overflow-wrap:anywhere}
+.empty{color:var(--muted);margin:6px 0}
+.stat{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.track{height:12px;background:var(--bg);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:var(--c,var(--accent))}
+.big{font:400 40px/1 Gloock,Georgia,serif}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:18px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(30,22,25,.5)}
+dialog h3{font:400 22px Gloock,Georgia,serif;margin:0 0 4px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--accent);font-size:13px;min-height:18px;margin-top:8px}
+[hidden]{display:none!important}
+@media (max-width:600px){.cell{min-height:70px;padding:3px}.chip{font-size:0;padding:0;height:6px;border-left-width:0;background:var(--t);border-radius:99px}.stat{grid-template-columns:90px 1fr 24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Mi planificador de contenido</h1>
+<p class="sub">Organiza tus publicaciones de Instagram en un solo lugar.</p>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" data-v="cal" aria-selected="true">Calendario</button>
+<button class="tab" role="tab" data-v="ideas" aria-selected="false">Banco de ideas</button>
+<button class="tab" role="tab" data-v="sum" aria-selected="false">Resumen</button>
+</div>
+
+<section id="cal">
+<div class="bar">
+<button class="btn" id="prev" aria-label="Mes anterior">‹</button>
+<h2 id="mlabel"></h2>
+<button class="btn" id="next" aria-label="Mes siguiente">›</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="dow"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+<div class="grid" id="grid"></div>
+<div class="actions"><button class="btn pri" id="newpost">Nueva publicación</button></div>
+</section>
+
+<section id="ideas" hidden>
+<div class="card">
+<div class="row"><input id="ideain" placeholder="Escribe una idea de contenido" aria-label="Nueva idea"><button class="btn pri" id="addidea">Guardar idea</button></div>
+</div>
+<div class="card" id="idealist"></div>
+</section>
+
+<section id="sum" hidden>
+<div class="bar"><h2 id="slabel"></h2></div>
+<div class="card"><div class="big" id="total">0</div><div class="empty" id="totalt"></div></div>
+<div class="card"><strong>Por tipo de contenido</strong><div id="bytype"></div></div>
+<div class="card"><strong>Por estado</strong><div id="bystate"></div></div>
+<p class="empty">El resumen sigue el mes que tengas abierto en el calendario.</p>
+</section>
+</div>
+
+<dialog id="dlg">
+<h3 id="dtitle">Nueva publicación</h3>
+<label for="f-title">Título o idea</label>
+<input id="f-title" maxlength="120">
+<div class="two">
+<div><label for="f-type">Tipo</label><select id="f-type"></select></div>
+<div><label for="f-state">Estado</label><select id="f-state"></select></div>
+</div>
+<label for="f-date">Fecha</label>
+<input id="f-date" type="date">
+<label for="f-copy">Texto de la publicación</label>
+<textarea id="f-copy"></textarea>
+<label for="f-tags">Hashtags</label>
+<input id="f-tags" placeholder="#maquillaje #tips">
+<div class="err" id="err" role="alert"></div>
+<div class="actions">
+<button class="btn del" id="del" hidden>Eliminar</button>
+<button class="btn" id="cancel">Cancelar</button>
+<button class="btn pri" id="save">Guardar publicación</button>
+</div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const TYPES={reel:['Reel','--reel'],carrusel:['Carrusel','--carrusel'],historia:['Historia','--historia'],foto:['Foto','--foto']};
+const STATES=['Idea','En producción','Lista','Publicada'];
+let S={posts:[],ideas:[]},cur=new Date(),editId=null,fromIdea=null;
+cur.setDate(1);
+try{const r=localStorage.getItem('planner-ig');if(r){const j=JSON.parse(r);S={posts:j.posts||[],ideas:j.ideas||[]}}}catch(e){}
+const save=()=>{try{localStorage.setItem('planner-ig',JSON.stringify(S))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function h(t,a={},...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v)}k.flat().forEach(c=>{if(c!=null)e.append(c)});return e}
+
+$('#legend').append(...Object.values(TYPES).map(t=>h('span',{},h('i',{style:'background:var('+t[1]+')'}),t[0])));
+$('#f-type').append(...Object.entries(TYPES).map(([k,t])=>h('option',{value:k},t[0])));
+$('#f-state').append(...STATES.map(s=>h('option',{value:s},s)));
+
+function renderCal(){
+ const y=cur.getFullYear(),m=cur.getMonth();
+ $('#mlabel').textContent=cur.toLocaleDateString('es',{month:'long',year:'numeric'});
+ const g=$('#grid');g.replaceChildren();
+ const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),tot=Math.ceil((off+n)/7)*7,today=iso(new Date());
+ for(let i=0;i<tot;i++){
+  const d=i-off+1;
+  if(d<1||d>n){g.append(h('div',{class:'cell off'}));continue}
+  const ds=iso(new Date(y,m,d)),ps=S.posts.filter(p=>p.date===ds);
+  const c=h('div',{class:'cell'+(ds===today?' today':''),tabindex:'0',onclick:()=>openPost({date:ds}),onkeydown:e=>{if(e.key==='Enter'&&e.target===c)openPost({date:ds})}},h('span',{class:'dn'},String(d)));
+  ps.slice(0,3).forEach(p=>c.append(h('button',{class:'chip'+(p.state==='Publicada'?' done':''),style:'--t:var('+TYPES[p.type][1]+')',title:p.title,onclick:e=>{e.stopPropagation();openPost(p)}},p.title||'Sin título')));
+  if(ps.length>3)c.append(h('span',{class:'more'},'+'+(ps.length-3)+' más'));
+  g.append(c);
+ }
+}
+function renderIdeas(){
+ const l=$('#idealist');l.replaceChildren();
+ if(!S.ideas.length){l.append(h('p',{class:'empty'},'Aún no tienes ideas guardadas. Escribe la primera arriba.'));return}
+ S.ideas.forEach(i=>l.append(h('div',{class:'idea'},h('span',{},i.text),
+  h('button',{class:'btn pri',onclick:()=>{fromIdea=i.id;openPost({title:i.text,state:'Idea'})}},'Pasar al calendario'),
+  h('button',{class:'btn del','aria-label':'Eliminar idea',onclick:()=>{S.ideas=S.ideas.filter(x=>x.id!==i.id);save();renderIdeas()}},'Eliminar'))));
+}
+function stat(label,n,max,color){return h('div',{class:'stat'},h('span',{},label),h('div',{class:'track'},h('div',{class:'fill',style:'width:'+(max?n/max*100:0)+'%;--c:'+color})),h('span',{},String(n)))}
+function renderSum(){
+ const ym=cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');
+ const ps=S.posts.filter(p=>p.date&&p.date.startsWith(ym));
+ $('#slabel').textContent=cur.toLocaleDateString('es',{month:'long',year:'numeric'});
+ $('#total').textContent=ps.length;
+ $('#totalt').textContent=ps.length?'publicaciones planificadas este mes':'Aún no hay publicaciones este mes. Agrégalas desde el calendario.';
+ const bt=$('#bytype'),bs=$('#bystate');bt.replaceChildren();bs.replaceChildren();
+ const ct=Object.keys(TYPES).map(k=>ps.filter(p=>p.type===k).length),cs=STATES.map(s=>ps.filter(p=>p.state===s).length),mx=Math.max(1,...ct,...cs);
+ Object.entries(TYPES).forEach(([k,t],i)=>bt.append(stat(t[0],ct[i],mx,'var('+t[1]+')')));
+ STATES.forEach((s,i)=>bs.append(stat(s,cs[i],mx,'var(--accent)')));
+}
+function openPost(p){
+ editId=p.id||null;
+ $('#dtitle').textContent=editId?'Editar publicación':'Nueva publicación';
+ $('#f-title').value=p.title||'';$('#f-type').value=p.type||'reel';$('#f-state').value=p.state||'Idea';
+ $('#f-date').value=p.date||iso(new Date());$('#f-copy').value=p.copy||'';$('#f-tags').value=p.tags||'';
+ $('#del').hidden=!editId;$('#err').textContent='';
+ $('#dlg').showModal();$('#f-title').focus();
+}
+function closeDlg(){$('#dlg').close();fromIdea=null}
+$('#save').onclick=()=>{
+ const title=$('#f-title').value.trim(),date=$('#f-date').value;
+ if(!title){$('#err').textContent='Escribe un título para la publicación.';return}
+ if(!date){$('#err').textContent='Elige una fecha.';return}
+ const p={id:editId||uid(),title,type:$('#f-type').value,state:$('#f-state').value,date,copy:$('#f-copy').value,tags:$('#f-tags').value};
+ const i=S.posts.findIndex(x=>x.id===p.id);
+ if(i>=0)S.posts[i]=p;else S.posts.push(p);
+ if(fromIdea){S.ideas=S.ideas.filter(x=>x.id!==fromIdea);renderIdeas()}
+ save();
+ const d=new Date(date+'T00:00:00');cur=new Date(d.getFullYear(),d.getMonth(),1);
+ closeDlg();renderCal();renderSum();
+};
+$('#del').onclick=()=>{S.posts=S.posts.filter(x=>x.id!==editId);save();closeDlg();renderCal();renderSum()};
+$('#cancel').onclick=closeDlg;
+$('#newpost').onclick=()=>openPost({});
+$('#prev').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);renderCal();renderSum()};
+$('#next').onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);renderCal();renderSum()};
+const addIdea=()=>{const t=$('#ideain').value.trim();if(!t)return;S.ideas.unshift({id:uid(),text:t});$('#ideain').value='';save();renderIdeas()};
+$('#addidea').onclick=addIdea;
+$('#ideain').addEventListener('keydown',e=>{if(e.key==='Enter')addIdea()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['cal','ideas','sum'].forEach(v=>$('#'+v).hidden=v!==b.dataset.v);
+ if(b.dataset.v==='sum')renderSum();
+});
+renderCal();renderIdeas();renderSum();
+</script>
+</body>
+</html>
